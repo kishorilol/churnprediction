@@ -1,0 +1,593 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Churn Prediction</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+    padding: 35px 15px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 30px;
+    color: #172554;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.form-card {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.section {
+    margin-bottom: 30px;
+}
+
+.section h2 {
+    font-size: 17px;
+    color: #1e40af;
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 14px;
+    background: white;
+    color: #334155;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    background: #2563eb;
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #1d4ed8;
+}
+
+button:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+}
+
+.result-card {
+    margin-top: 25px;
+    padding: 25px;
+    border-radius: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: none;
+}
+
+.result-card.show {
+    display: block;
+}
+
+.result-card h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.probability {
+    font-size: 38px;
+    font-weight: 800;
+    margin-bottom: 15px;
+}
+
+.bar {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.5s ease;
+    border-radius: 20px;
+}
+
+.result-card.churn {
+    border-left: 5px solid #dc2626;
+}
+
+.result-card.stay {
+    border-left: 5px solid #16a34a;
+}
+
+.churn .probability {
+    color: #dc2626;
+}
+
+.stay .probability {
+    color: #16a34a;
+}
+
+.churn .bar-fill {
+    background: #dc2626;
+}
+
+.stay .bar-fill {
+    background: #16a34a;
+}
+
+.status {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.error {
+    display: block;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+@media(max-width: 700px) {
+    .grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .form-card {
+        padding: 20px;
+    }
+}
+
+@media(max-width: 450px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Customer Churn Prediction</h1>
+    <p>Enter customer information to predict the likelihood of churn.</p>
+</header>
+
+<div class="form-card">
+
+<form id="churn-form">
+
+<!-- CUSTOMER INFORMATION -->
+<div class="section">
+
+<h2>Customer Information</h2>
+
+<div class="grid">
+
+<div class="field">
+<label>Gender</label>
+<select name="gender">
+<option>Male</option>
+<option>Female</option>
+</select>
+</div>
+
+<div class="field">
+<label>Senior Citizen</label>
+<select name="SeniorCitizen">
+<option value="0">No</option>
+<option value="1">Yes</option>
+</select>
+</div>
+
+<div class="field">
+<label>Partner</label>
+<select name="Partner">
+<option>Yes</option>
+<option>No</option>
+</select>
+</div>
+
+<div class="field">
+<label>Dependents</label>
+<select name="Dependents">
+<option>Yes</option>
+<option>No</option>
+</select>
+</div>
+
+</div>
+</div>
+
+<!-- SERVICES -->
+<div class="section">
+
+<h2>Subscribed Services</h2>
+
+<div class="grid">
+
+<div class="field">
+<label>Phone Service</label>
+<select name="PhoneService">
+<option>Yes</option>
+<option>No</option>
+</select>
+</div>
+
+<div class="field">
+<label>Multiple Lines</label>
+<select name="MultipleLines">
+<option>Yes</option>
+<option>No</option>
+<option>No phone service</option>
+</select>
+</div>
+
+<div class="field">
+<label>Internet Service</label>
+<select name="InternetService">
+<option>DSL</option>
+<option>Fiber optic</option>
+<option>No</option>
+</select>
+</div>
+
+<div class="field">
+<label>Online Security</label>
+<select name="OnlineSecurity">
+<option>Yes</option>
+<option>No</option>
+<option>No internet service</option>
+</select>
+</div>
+
+<div class="field">
+<label>Online Backup</label>
+<select name="OnlineBackup">
+<option>Yes</option>
+<option>No</option>
+<option>No internet service</option>
+</select>
+</div>
+
+<div class="field">
+<label>Device Protection</label>
+<select name="DeviceProtection">
+<option>Yes</option>
+<option>No</option>
+<option>No internet service</option>
+</select>
+</div>
+
+<div class="field">
+<label>Tech Support</label>
+<select name="TechSupport">
+<option>Yes</option>
+<option>No</option>
+<option>No internet service</option>
+</select>
+</div>
+
+<div class="field">
+<label>Streaming TV</label>
+<select name="StreamingTV">
+<option>Yes</option>
+<option>No</option>
+<option>No internet service</option>
+</select>
+</div>
+
+<div class="field">
+<label>Streaming Movies</label>
+<select name="StreamingMovies">
+<option>Yes</option>
+<option>No</option>
+<option>No internet service</option>
+</select>
+</div>
+
+</div>
+</div>
+
+<!-- BILLING -->
+<div class="section">
+
+<h2>Account and Billing</h2>
+
+<div class="grid">
+
+<div class="field">
+<label>Contract</label>
+<select name="Contract">
+<option>Month-to-month</option>
+<option>One year</option>
+<option>Two year</option>
+</select>
+</div>
+
+<div class="field">
+<label>Paperless Billing</label>
+<select name="PaperlessBilling">
+<option>Yes</option>
+<option>No</option>
+</select>
+</div>
+
+<div class="field">
+<label>Payment Method</label>
+<select name="PaymentMethod">
+<option>Electronic check</option>
+<option>Mailed check</option>
+<option>Bank transfer (automatic)</option>
+<option>Credit card (automatic)</option>
+</select>
+</div>
+
+<div class="field">
+<label>Tenure (Months)</label>
+<input type="number" name="tenure"
+min="0" max="72" step="1" value="12" required>
+</div>
+
+<div class="field">
+<label>Monthly Charges</label>
+<input type="number" name="MonthlyCharges"
+min="0" step="0.01" value="55.50" required>
+</div>
+
+<div class="field">
+<label>Total Charges</label>
+<input type="number" name="TotalCharges"
+min="0" step="0.01" value="666.00" required>
+</div>
+
+</div>
+</div>
+
+<button type="submit" id="submit-btn">
+Predict Churn
+</button>
+
+</form>
+
+<!-- RESULT -->
+<div id="result" class="result-card" aria-live="polite">
+
+<h2>Prediction Result</h2>
+
+<div class="probability" id="probability">0%</div>
+
+<div class="bar">
+<div class="bar-fill" id="bar-fill"></div>
+</div>
+
+<p class="status" id="status"></p>
+
+</div>
+
+</div>
+
+<footer>
+    Customer Churn Prediction | XGBoost Machine Learning Model
+</footer>
+
+</div>
+
+<script>
+
+// FastAPI endpoint
+const API_URL = "http://127.0.0.1:8000/predict";
+
+const form = document.getElementById("churn-form");
+const button = document.getElementById("submit-btn");
+const result = document.getElementById("result");
+
+form.addEventListener("submit", async function(e) {
+
+    e.preventDefault();
+
+    button.disabled = true;
+    button.textContent = "Predicting...";
+
+    result.className = "result-card";
+    result.style.display = "none";
+
+    try {
+
+        // Get form data
+        const formData = Object.fromEntries(
+            new FormData(form)
+        );
+
+        // Convert HTML field names to backend field names
+        const customerData = {
+
+            gender: formData.gender,
+            senior: Number(formData.SeniorCitizen),
+            partner: formData.Partner,
+            dependents: formData.Dependents,
+
+            tenure: Number(formData.tenure),
+
+            phone: formData.PhoneService,
+            multiple_lines: formData.MultipleLines,
+            internet: formData.InternetService,
+
+            online_security: formData.OnlineSecurity,
+            online_backup: formData.OnlineBackup,
+            device_protection: formData.DeviceProtection,
+            tech_support: formData.TechSupport,
+
+            streaming_tv: formData.StreamingTV,
+            streaming_movies: formData.StreamingMovies,
+
+            contract: formData.Contract,
+            paperless: formData.PaperlessBilling,
+            payment: formData.PaymentMethod,
+
+            monthly_charges: Number(formData.MonthlyCharges),
+            total_charges: Number(formData.TotalCharges)
+
+        };
+
+        // Send POST request to FastAPI
+        const response = await fetch(API_URL, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify(customerData)
+
+        });
+
+        const output = await response.json();
+
+        // Handle API errors
+        if (!response.ok) {
+
+            throw new Error(
+                JSON.stringify(output.detail, null, 2)
+            );
+
+        }
+
+        // Display prediction
+        showResult(
+            output.prediction,
+            output.probability
+        );
+
+    }
+
+    catch(error) {
+
+        result.className = "result-card error";
+        result.style.display = "block";
+
+        result.innerHTML = `
+            <h2>Prediction Failed</h2>
+            <p>${error.message}</p>
+        `;
+
+        console.error("API Error:", error);
+
+    }
+
+    finally {
+
+        button.disabled = false;
+        button.textContent = "Predict Churn";
+
+    }
+
+});
+
+
+// Display prediction result
+function showResult(prediction, probability) {
+
+    const percentage = (probability * 100).toFixed(2);
+
+    const isChurn = Number(prediction) === 1;
+
+    result.className = "result-card show " +
+        (isChurn ? "churn" : "stay");
+
+    result.style.display = "block";
+
+    document.getElementById("probability").textContent =
+        percentage + "%";
+
+    document.getElementById("bar-fill").style.width =
+        percentage + "%";
+
+    document.getElementById("status").textContent =
+        isChurn
+        ? "This customer is predicted to churn."
+        : "This customer is predicted to stay.";
+
+}
+
+</script>
+
+</body>
+</html>
